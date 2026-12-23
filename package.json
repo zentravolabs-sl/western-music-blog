@@ -1,0 +1,58 @@
+{
+  "name": "western-music-blog",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "db:push": "prisma db push",
+    "db:seed": "tsx prisma/seed.ts",
+    "postinstall": "prisma generate"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@hookform/resolvers": "^7.0.26",
+    "@prisma/client": "^6.19.3",
+    "@tiptap/extension-image": "^3.35.3",
+    "@tiptap/extension-link": "^3.35.3",
+    "@tiptap/extension-placeholder": "^3.35.3",
+    "@tiptap/extension-table": "^3.35.3",
+    "@tiptap/extension-table-cell": "^3.35.3",
+    "@tiptap/extension-table-header": "^3.35.3",
+    "@tiptap/extension-table-row": "^3.35.3",
+    "@tiptap/extension-underline": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "better-auth": "^1.7.31",
+    "cloudinary": "^2.12.0",
+    "lucide-react": "^1.96.0",
+    "next": "^15.5.31",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.94.0",
+    "react-hot-toast": "^2.6.1",
+    "sanitize-html": "^2.17.5",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/typography": "^0.5.20",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/sanitize-html": "^2.16.2",
+    "autoprefixer": "^10.7.1",
+    "postcss": "^8.5.35",
+    "prisma": "^6.19.3",
+    "tailwindcss": "^3.4.19",
+    "tsx": "^4.23.16",
+    "typescript": "5.8"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  }
+}

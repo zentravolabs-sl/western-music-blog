@@ -1,0 +1,218 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+  SCHEDULED
+  ARCHIVED
+}
+
+// ---------- Auth (Better Auth) ----------
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  role          String    @default("EDITOR") // ADMIN | EDITOR | AUTHOR
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  posts         Post[]
+  media         Media[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+// ---------- Content ----------
+model Post {
+  id                String       @id @default(cuid())
+  title             String
+  slug              String       @unique
+  excerpt           String       @default("")
+  content           String       @default("")
+  featuredImage     String?
+  imageAlt          String?
+  primaryCategoryId String?
+  primaryCategory   Category?    @relation("PrimaryCategory", fields: [primaryCategoryId], references: [id], onDelete: SetNull)
+  categories        PostCategory[]
+  tags              PostTag[]
+  seoTitle          String?
+  metaDescription   String?
+  focusKeyword      String?
+  canonicalUrl      String?
+  ogImage           String?
+  authorId          String?
+  author            User?        @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  status            PostStatus   @default(DRAFT)
+  publishedAt       DateTime?
+  readingTime       Int          @default(1)
+  viewCount         Int          @default(0)
+  views             PostView[]
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([primaryCategoryId])
+  @@index([authorId])
+  @@index([viewCount])
+}
+
+model Category {
+  id          String         @id @default(cuid())
+  name        String
+  slug        String         @unique
+  description String?
+  image       String?
+  parentId    String?
+  parent      Category?      @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children    Category[]     @relation("CategoryTree")
+  order       Int            @default(0)
+  isActive    Boolean        @default(true)
+  showInNav   Boolean        @default(true)
+  seoTitle    String?
+  seoDescription String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  posts       PostCategory[]
+  primaryPosts Post[]        @relation("PrimaryCategory")
+
+  @@index([parentId, order])
+}
+
+model PostCategory {
+  postId     String
+  categoryId String
+  post       Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([postId, categoryId])
+  @@index([categoryId])
+}
+
+model Tag {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  createdAt DateTime  @default(now())
+  posts     PostTag[]
+}
+
+model PostTag {
+  postId String
+  tagId  String
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([postId, tagId])
+  @@index([tagId])
+}
+
+model Media {
+  id           String   @id @default(cuid())
+  url          String
+  publicId     String?
+  alt          String?
+  width        Int?
+  height       Int?
+  bytes        Int?
+  mimeType     String?
+  uploadedById String?
+  uploadedBy   User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model HomepageSection {
+  id         String  @id @default(cuid())
+  key        String  @unique // hero | trending | genres | latest-news | new-articles | popular | culture | decades | newsletter
+  type       String
+  title      String
+  subtitle   String?
+  enabled    Boolean @default(true)
+  order      Int     @default(0)
+  count      Int     @default(6)
+  mode       String  @default("AUTO") // AUTO | MANUAL
+  postIds    String[]
+  categoryId String?
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  message   String
+  createdAt DateTime @default(now())
+}
+
+model SiteSetting {
+  key       String   @id
+  value     String   @default("")
+  updatedAt DateTime @updatedAt
+}
+
+model PostView {
+  id        String   @id @default(cuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([postId, createdAt])
+  @@index([createdAt])
+}
